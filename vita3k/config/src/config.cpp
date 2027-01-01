@@ -499,6 +499,26 @@ ExitCode init_config(Config &cfg, int argc, char **argv, const Root &root_paths,
     if (portable || cfg.vita_fs_path.empty())
         cfg.set_vita_fs_path(root_paths.get_vita_fs_path());
 
+    // Kunci pengaturan terbaik PowerVR IMG BXM-8-256 (Project DIVA Mega Mix F)
+    cfg.backend_renderer = "Vulkan";
+    cfg.resolution_multiplier = 1.0f;
+    cfg.memory_mapping = "double-buffer";
+    cfg.async_pipeline_compilation = true;
+    cfg.disable_surface_sync = true;
+    cfg.boot_apps_full_screen = true;
+    cfg.show_welcome = false;
+    cfg.check_for_updates_mode = static_cast<int>(UPDATE_STARTUP_OFF);
+    cfg.check_for_updates = false;
+
+    // Auto-boot langsung ke MMFE21622 jika game sudah terpasang
+    if (!cfg.run_app_path.has_value() && !cfg.content_path.has_value() && !cfg.delete_title_id.has_value()) {
+        std::error_code autostart_ec{};
+        if (fs::exists(cfg.get_vita_fs_path() / "ux0/app/MMFE21622", autostart_ec) && !autostart_ec) {
+            cfg.run_app_path = "MMFE21622";
+            cfg.auto_user_login = true;
+        }
+    }
+
     // Only now is the Vita FS path the one the app will use, so the title IDs are matched against it
     const auto installed_apps_path{ cfg.get_vita_fs_path() / "ux0/app" };
     const std::array installed_app_options{
